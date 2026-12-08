@@ -8,6 +8,11 @@ const len = [...formula].length;
 if (len < MIN_FORMULA_LENGTH || len > MAX_FORMULA_LENGTH) {
   throw new Error(`formula must be ${MIN_FORMULA_LENGTH}-${MAX_FORMULA_LENGTH} characters, got ${len}`);
 }
+// The gate scores UTF-8 text: reject control characters (other than tab and
+// line breaks) that could corrupt the entry, before anything is written.
+if (/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(formula)) {
+  throw new Error("formula contains control characters");
+}
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outDir, { recursive: true });
 const outPath = join(outDir, "entry.txt");
